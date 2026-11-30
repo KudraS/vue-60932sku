@@ -1,3 +1,4 @@
+
 <script setup>
 import { onMounted, reactive } from 'vue'
 import { storeToRefs } from 'pinia'
@@ -32,6 +33,16 @@ onMounted(() => {
 
 <template>
   <main class="page">
+    <header class="header">
+      <h1>Кулинарный справочник</h1>
+
+      <nav class="navigation">
+        <router-link to="/">Главная</router-link>
+        <router-link to="/categories">Категории</router-link>
+        <router-link to="/dishes">Блюда</router-link>
+      </nav>
+    </header>
+
     <section class="card">
       <template v-if="!isAuthenticated">
         <h1>Авторизация</h1>
@@ -67,13 +78,22 @@ onMounted(() => {
       <template v-else>
         <h1>Вы успешно вошли</h1>
         <p class="welcome">
-          Добро пожаловать, <strong>{{ user?.name }}</strong
-          >!
+          Добро пожаловать, <strong>{{ user?.name }}</strong>!
         </p>
         <p>{{ user?.email }}</p>
 
-        <button class="logout-button" type="button" @click="logout">Выйти</button>
+        <button
+          class="logout-button"
+          type="button"
+          @click="logout"
+        >
+          Выйти
+        </button>
       </template>
+    </section>
+
+    <section class="content">
+      <router-view />
     </section>
   </main>
 </template>
@@ -85,12 +105,48 @@ onMounted(() => {
 
 .page {
   display: flex;
+  flex-direction: column;
   min-height: 100vh;
   align-items: center;
-  justify-content: center;
+  gap: 24px;
   padding: 24px;
   background: linear-gradient(135deg, #eef2ff, #f8fafc);
   font-family: Arial, sans-serif;
+}
+
+.header {
+  width: 100%;
+  max-width: 1000px;
+  padding: 24px;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 8px 25px rgb(15 23 42 / 8%);
+}
+
+.navigation {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.navigation a {
+  padding: 10px 20px;
+  border-radius: 8px;
+  color: #4f46e5;
+  text-decoration: none;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.navigation a:hover {
+  background: #eef2ff;
+}
+
+.navigation a.router-link-exact-active {
+  background: #4f46e5;
+  color: #ffffff;
 }
 
 .card {
@@ -100,6 +156,26 @@ onMounted(() => {
   border-radius: 18px;
   background: #ffffff;
   box-shadow: 0 18px 45px rgb(15 23 42 / 12%);
+}
+
+.content {
+  width: 100%;
+  max-width: 1000px;
+  padding: 32px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 8px 25px rgb(15 23 42 / 8%);
+  color: #334155;
+}
+
+.content :deep(h1) {
+  color: #172554;
+  margin: 0 0 16px;
+}
+
+.content :deep(p) {
+  line-height: 1.6;
+  color: #64748b;
 }
 
 h1 {
