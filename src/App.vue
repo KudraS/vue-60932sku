@@ -19,6 +19,7 @@ const items = ref([
   { label: 'Главная', route: '/' },
   { label: 'Категории', route: '/categories' },
   { label: 'Блюда', route: '/dishes' },
+  { label: 'Ингредиенты', route: '/ingredients' },
 ])
 
 async function login() {
