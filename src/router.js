@@ -4,6 +4,7 @@ import Home from './components/Home.vue'
 import Categories from './components/Categories.vue'
 import Dishes from './components/Dishes.vue'
 import Ingredients from './components/Ingredients.vue'
+import CreateCategory from './components/CreateCategory.vue'
 
 const routes = [
   {
@@ -13,6 +14,10 @@ const routes = [
   {
     path: '/categories',
     component: Categories,
+  },
+  {
+    path: '/createCategory',
+    component: CreateCategory,
   },
   {
     path: '/dishes',

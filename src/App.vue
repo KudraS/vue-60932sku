@@ -18,6 +18,7 @@ const form = reactive({
 const items = ref([
   { label: 'Главная', route: '/' },
   { label: 'Категории', route: '/categories' },
+  { label: 'Добавить категорию', route: '/createCategory' },
   { label: 'Блюда', route: '/dishes' },
   { label: 'Ингредиенты', route: '/ingredients' },
 ])
