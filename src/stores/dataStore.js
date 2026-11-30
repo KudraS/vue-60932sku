@@ -19,12 +19,21 @@ export const useDataStore = defineStore('data', {
   }),
 
   actions: {
-    async getCategories(page = 0, perpage = 5) {
-      await this.loadCollection('categories', '/categories', page, perpage)
+    async getCategories(page = 0, perpage = 5, search = '') {
+      await this.loadCollection('categories', '/categories', page, perpage, search)
     },
 
-    async getCategoriesTotal() {
-      await this.loadTotal('categories_total', '/categories_total')
+    async getCategoriesTotal(search = '') {
+      await this.loadTotal('categories_total', '/categories_total', search)
+    },
+
+    async getCategory(id) {
+      try {
+        const response = await api.get(`/categories/${id}`)
+        return { ok: true, status: response.status, data: response.data }
+      } catch (error) {
+        return this.requestError(error, 'Не удалось получить категорию')
+      }
     },
 
     async createCategory(formData) {
@@ -40,15 +49,39 @@ export const useDataStore = defineStore('data', {
 
         return { ok: true, status: response.status, data: response.data }
       } catch (error) {
-        const message = error.response?.data?.message ?? 'Не удалось добавить категорию'
-        this.errorMessage = message
+        return this.requestError(error, 'Не удалось добавить категорию')
+      } finally {
+        this.loading = false
+      }
+    },
 
-        return {
-          ok: false,
-          status: error.response?.status ?? 0,
-          message,
-          errors: error.response?.data?.errors ?? {},
-        }
+    async updateCategory(id, formData) {
+      this.loading = true
+      this.errorMessage = ''
+
+      try {
+        const response = await api.post(`/categories/${id}`, formData, {
+          headers: this.authHeaders(),
+        })
+        return { ok: true, status: response.status, data: response.data }
+      } catch (error) {
+        return this.requestError(error, 'Не удалось обновить категорию')
+      } finally {
+        this.loading = false
+      }
+    },
+
+    async deleteCategory(id) {
+      this.loading = true
+      this.errorMessage = ''
+
+      try {
+        const response = await api.delete(`/categories/${id}`, {
+          headers: this.authHeaders(),
+        })
+        return { ok: true, status: response.status, data: response.data }
+      } catch (error) {
+        return this.requestError(error, 'Не удалось удалить категорию')
       } finally {
         this.loading = false
       }
@@ -62,13 +95,13 @@ export const useDataStore = defineStore('data', {
       await this.loadTotal('ingredients_total', '/ingredients_total')
     },
 
-    async loadCollection(stateKey, url, page, perpage) {
+    async loadCollection(stateKey, url, page, perpage, search = '') {
       this.loading = true
       this.errorMessage = ''
 
       try {
         const response = await api.get(url, {
-          params: { page, perpage },
+          params: { page, perpage, search },
         })
         this[stateKey] = response.data
       } catch (error) {
@@ -78,13 +111,31 @@ export const useDataStore = defineStore('data', {
       }
     },
 
-    async loadTotal(stateKey, url) {
+    async loadTotal(stateKey, url, search = '') {
       try {
-        const response = await api.get(url)
+        const response = await api.get(url, { params: { search } })
         this[stateKey] = response.data
       } catch (error) {
         this.errorMessage =
           error.response?.data?.message ?? 'Не удалось получить количество записей'
+      }
+    },
+
+    authHeaders() {
+      return {
+        Authorization: `Bearer ${localStorage.getItem('token')}`,
+      }
+    },
+
+    requestError(error, fallbackMessage) {
+      const message = error.response?.data?.message ?? fallbackMessage
+      this.errorMessage = message
+
+      return {
+        ok: false,
+        status: error.response?.status ?? 0,
+        message,
+        errors: error.response?.data?.errors ?? {},
       }
     },
   },

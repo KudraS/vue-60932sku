@@ -16,7 +16,7 @@ const routes = [
     component: Categories,
   },
   {
-    path: '/createCategory',
+    path: '/createCategory/:id?',
     component: CreateCategory,
   },
   {
